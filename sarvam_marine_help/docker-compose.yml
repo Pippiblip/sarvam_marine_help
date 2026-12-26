@@ -1,0 +1,49 @@
+services:
+  postgis:
+    image: postgis/postgis:16-3.4
+    container_name: sarvam-marine-help-postgis
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-marine}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-marine_pass}
+      POSTGRES_DB: ${POSTGRES_DB:-marine_adapter}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgis_data:/var/lib/postgresql/data
+      - ./db/001_init_forecast_store.sql:/docker-entrypoint-initdb.d/001_init_forecast_store.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U marine -d marine_adapter"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: sarvam-marine-help-redis
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build: .
+    container_name: sarvam-marine-help-api
+    env_file:
+      - .env.example
+    environment:
+      STORE_BACKEND: postgis
+      DATABASE_URL: postgresql://marine:marine_pass@postgis:5432/marine_adapter
+      REDIS_URL: redis://redis:6379/0
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgis:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+volumes:
+  postgis_data:

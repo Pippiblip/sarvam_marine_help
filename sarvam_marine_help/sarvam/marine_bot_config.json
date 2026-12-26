@@ -1,0 +1,139 @@
+{
+  "agent_name": "Marine_bot",
+  "input_variables": [
+    {
+      "name": "user_name",
+      "type": "string",
+      "default": "Bikram Behera"
+    },
+    {
+      "name": "user_address",
+      "type": "string",
+      "default": "Nehru Bangla Fish Landing Centre, Atharbanki, Paradip, Jagatsinghpur, Odisha 754142"
+    },
+    {
+      "name": "user_lat",
+      "type": "string",
+      "default": "20.2896"
+    },
+    {
+      "name": "user_lon",
+      "type": "string",
+      "default": "86.7042"
+    },
+    {
+      "name": "default_harbour",
+      "type": "string",
+      "default": "PARADIP"
+    },
+    {
+      "name": "user_role",
+      "type": "string",
+      "default": "fisher"
+    }
+  ],
+  "output_variables": [
+    {
+      "name": "call_summary",
+      "type": "string",
+      "extraction_prompt": "A short 1-2 line summary of the caller's question and the marine guidance given."
+    },
+    {
+      "name": "safety_verdict_given",
+      "type": "string",
+      "extraction_prompt": "Exact safety status communicated (SAFE, CAUTION, UNSAFE_SMALL_VESSELS, NO_VENTURE, or NONE)."
+    },
+    {
+      "name": "sos_triggered",
+      "type": "boolean",
+      "extraction_prompt": "True if an emergency SOS distress ticket was logged during the call, else false."
+    },
+    {
+      "name": "sos_ticket_id",
+      "type": "string",
+      "extraction_prompt": "The SOS ticket ID returned by trigger_maritime_sos, or empty string if none."
+    }
+  ],
+  "tools": [
+    {
+      "name": "get_odisha_sea_safety",
+      "description": "Fetch live sea safety verdict, wave height, wind speed (km/h), swell risk, turtle ban notice, and 5-day fishmonger fleet outlook for the caller's coastal Odisha location or named harbour.",
+      "method": "GET",
+      "url": "https://<YOUR_PUBLIC_TUNNEL_URL>/v1/forecast/marine?compact=true&harbour={{harbour}}",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "harbour": {
+            "type": "string",
+            "description": "Odisha harbour name (PARADIP, PURI, GOPALPUR, DHAMRA, BALASORE). Default to {{default_harbour}} if caller does not specify."
+          }
+        }
+      }
+    },
+    {
+      "name": "get_odisha_pfz",
+      "description": "Fetch today's Potential Fishing Zone direction, distance, depth, and likely fish species from the caller's Odisha harbour.",
+      "method": "GET",
+      "url": "https://<YOUR_PUBLIC_TUNNEL_URL>/v1/advisories/pfz?harbour={{harbour}}&lang=od-IN",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "harbour": {
+            "type": "string",
+            "description": "Odisha harbour name. Default to {{default_harbour}}."
+          }
+        }
+      }
+    },
+    {
+      "name": "get_odisha_hazards",
+      "description": "Check active High Wave, Kallakkadal Swell Surge, squally wind, and seasonal Odisha fishing ban alerts.",
+      "method": "GET",
+      "url": "https://<YOUR_PUBLIC_TUNNEL_URL>/v1/alerts/hazards?harbour={{harbour}}",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "harbour": {
+            "type": "string",
+            "description": "Odisha harbour name. Default to {{default_harbour}}."
+          }
+        }
+      }
+    },
+    {
+      "name": "trigger_maritime_sos",
+      "description": "Log an immediate maritime SOS emergency with Indian Coast Guard MRSC Paradip (1554) and return the ticket ID plus bearing and distance to the nearest safe harbour.",
+      "method": "POST",
+      "url": "https://<YOUR_PUBLIC_TUNNEL_URL>/v1/sos/distress",
+      "body_schema": {
+        "type": "object",
+        "required": [
+          "emergency_type"
+        ],
+        "properties": {
+          "emergency_type": {
+            "type": "string",
+            "enum": [
+              "ENGINE_FAILURE",
+              "BOAT_SINKING",
+              "FIRE",
+              "MEDICAL",
+              "LOST_AT_SEA",
+              "WEATHER_STRANDED"
+            ]
+          },
+          "harbour": {
+            "type": "string"
+          },
+          "people_on_board": {
+            "type": "integer",
+            "default": 4
+          },
+          "caller_notes": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  ]
+}

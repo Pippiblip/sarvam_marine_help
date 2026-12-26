@@ -1,0 +1,236 @@
+{
+  "demo_user": {
+    "user_id": "demo-odisha-001",
+    "name": "Bikram Behera",
+    "role": "fisher",
+    "preferred_language": "od-IN",
+    "address": "Nehru Bangla Fish Landing Centre, Atharbanki, Paradip, Jagatsinghpur, Odisha 754142",
+    "lat": 20.2896,
+    "lon": 86.7042,
+    "default_harbour": "PARADIP",
+    "sector_id": "ODISHA",
+    "shore_contact": "+91-94370-00108"
+  },
+  "mrcc_jurisdiction": {
+    "name": "Indian Coast Guard MRSC Paradip",
+    "toll_free_helpline": "1554",
+    "vhf_channel": "Channel 16 (156.8 MHz)",
+    "lat": 20.2654,
+    "lon": 86.6708
+  },
+  "seasonal_bans": [
+    {
+      "ban_id": "ODISHA_OLIVE_RIDLEY_BAN",
+      "title": "Odisha Olive Ridley Turtle Nesting Fishing Ban",
+      "start_month": 11,
+      "start_day": 1,
+      "end_month": 5,
+      "end_day": 31,
+      "affected_harbours": [
+        "PARADIP",
+        "DHAMRA",
+        "PURI",
+        "GOPALPUR"
+      ],
+      "restricted_zones": [
+        "Gahirmatha Marine Sanctuary (20 km seaward)",
+        "Devi River mouth (20 km seaward)",
+        "Rushikulya River mouth (20 km seaward)"
+      ],
+      "summary": "Motorized and mechanized fishing banned within 20 km of Gahirmatha, Devi, and Rushikulya river mouths from Nov 1 to May 31. Non-motorized traditional craft under 8.5 m may operate outside core sanctuary boundaries."
+    },
+    {
+      "ban_id": "EAST_COAST_UNIFORM_MONSOON_BAN",
+      "title": "East Coast Uniform 61-Day Marine Fishing Ban",
+      "start_month": 4,
+      "start_day": 15,
+      "end_month": 6,
+      "end_day": 14,
+      "affected_harbours": [
+        "PARADIP",
+        "PURI",
+        "GOPALPUR",
+        "DHAMRA",
+        "BALASORE"
+      ],
+      "restricted_zones": [
+        "Entire Odisha Territorial Waters & EEZ (mechanized vessels)"
+      ],
+      "summary": "Annual 61-day breeding-season ban on mechanized fishing vessels along India's East Coast (April 15 to June 14)."
+    }
+  ],
+  "harbours": [
+    {
+      "harbour_id": "PARADIP",
+      "name": "Paradip (Nehru Bangla Fishing Harbour)",
+      "district": "Jagatsinghpur",
+      "sector_id": "ODISHA",
+      "aliases": [
+        "paradip",
+        "paradeep",
+        "nehru bangla",
+        "atharbanki",
+        "jagatsinghpur",
+        "ପାରାଦୀପ"
+      ],
+      "harbour_lat": 20.2896,
+      "harbour_lon": 86.7042,
+      "wet_anchor_lat": 20.265,
+      "wet_anchor_lon": 86.73,
+      "distance_to_coast_km": 3.8,
+      "cyclone_shelter": "Paradip Port Multipurpose Cyclone Shelter, Atharbanki",
+      "fallback_pfz": {
+        "direction_from_harbour": "SE",
+        "bearing_deg": 135,
+        "distance_min_km": 24,
+        "distance_max_km": 30,
+        "depth_min_m": 28,
+        "depth_max_m": 42,
+        "wind_shift_guidance": "Shoal likely shifting SSW with prevailing winter coastal drift",
+        "likely_species": [
+          "Hilsa",
+          "Indian Mackerel",
+          "Pomfret",
+          "Croakers"
+        ]
+      }
+    },
+    {
+      "harbour_id": "PURI",
+      "name": "Puri (Pentakota / Nolia Sahi Landing Centre)",
+      "district": "Puri",
+      "sector_id": "ODISHA",
+      "aliases": [
+        "puri",
+        "pentakota",
+        "nolia sahi",
+        "astrang",
+        "konark",
+        "ପୁରୀ"
+      ],
+      "harbour_lat": 19.8058,
+      "harbour_lon": 85.8473,
+      "wet_anchor_lat": 19.775,
+      "wet_anchor_lon": 85.865,
+      "distance_to_coast_km": 3.9,
+      "cyclone_shelter": "Pentakota Multipurpose Cyclone Shelter, Puri",
+      "fallback_pfz": {
+        "direction_from_harbour": "SSE",
+        "bearing_deg": 160,
+        "distance_min_km": 18,
+        "distance_max_km": 24,
+        "depth_min_m": 22,
+        "depth_max_m": 35,
+        "wind_shift_guidance": "Thermal front steady along 30 m isobath; watch Devi mouth ban boundary to the NE",
+        "likely_species": [
+          "Lesser Sardines",
+          "Seer Fish",
+          "Ribbon Fish",
+          "Pomfret"
+        ]
+      }
+    },
+    {
+      "harbour_id": "GOPALPUR",
+      "name": "Gopalpur-on-Sea (Aryapalli Landing Centre)",
+      "district": "Ganjam",
+      "sector_id": "ODISHA",
+      "aliases": [
+        "gopalpur",
+        "aryapalli",
+        "ganjam",
+        "chatrapur",
+        "berhampur",
+        "ଗୋପାଳପୁର"
+      ],
+      "harbour_lat": 19.2647,
+      "harbour_lon": 84.9182,
+      "wet_anchor_lat": 19.235,
+      "wet_anchor_lon": 84.95,
+      "distance_to_coast_km": 4.6,
+      "cyclone_shelter": "Aryapalli Coastal Cyclone Shelter, Ganjam",
+      "fallback_pfz": {
+        "direction_from_harbour": "ESE",
+        "bearing_deg": 115,
+        "distance_min_km": 16,
+        "distance_max_km": 22,
+        "depth_min_m": 25,
+        "depth_max_m": 40,
+        "wind_shift_guidance": "Avoid Rushikulya river mouth turtle-nesting zone north of Aryapalli",
+        "likely_species": [
+          "Tuna",
+          "Mackerel",
+          "Anchovies",
+          "Croakers"
+        ]
+      }
+    },
+    {
+      "harbour_id": "DHAMRA",
+      "name": "Dhamra Fishing Harbour",
+      "district": "Bhadrak",
+      "sector_id": "ODISHA",
+      "aliases": [
+        "dhamra",
+        "bhadrak",
+        "chandbali",
+        "ଧାମରା"
+      ],
+      "harbour_lat": 20.808,
+      "harbour_lon": 86.961,
+      "wet_anchor_lat": 20.785,
+      "wet_anchor_lon": 87.03,
+      "distance_to_coast_km": 7.5,
+      "cyclone_shelter": "Dhamra Panchayat Cyclone Shelter, Bhadrak",
+      "fallback_pfz": {
+        "direction_from_harbour": "E",
+        "bearing_deg": 95,
+        "distance_min_km": 28,
+        "distance_max_km": 36,
+        "depth_min_m": 18,
+        "depth_max_m": 30,
+        "wind_shift_guidance": "Stay well north of Gahirmatha Sanctuary boundary",
+        "likely_species": [
+          "Hilsa",
+          "Prawns",
+          "Catfish",
+          "Pomfret"
+        ]
+      }
+    },
+    {
+      "harbour_id": "BALASORE",
+      "name": "Balasore (Balramgadi / Chandipur Landing Centre)",
+      "district": "Balasore",
+      "sector_id": "ODISHA",
+      "aliases": [
+        "balasore",
+        "baleswar",
+        "balramgadi",
+        "chandipur",
+        "ବାଲେଶ୍ୱର"
+      ],
+      "harbour_lat": 21.471,
+      "harbour_lon": 87.058,
+      "wet_anchor_lat": 21.41,
+      "wet_anchor_lon": 87.12,
+      "distance_to_coast_km": 9.2,
+      "cyclone_shelter": "Balramgadi Multipurpose Cyclone Shelter, Balasore",
+      "fallback_pfz": {
+        "direction_from_harbour": "SE",
+        "bearing_deg": 140,
+        "distance_min_km": 25,
+        "distance_max_km": 34,
+        "depth_min_m": 15,
+        "depth_max_m": 26,
+        "wind_shift_guidance": "Shallow tidal flats near Chandipur; plan departure around high tide",
+        "likely_species": [
+          "Hilsa",
+          "Bombay Duck",
+          "Prawns",
+          "Silver Pomfret"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Marine Adapter — Odisha Voice Demo (Sarvam Bulbul v4 Flash)</title>
+  <style>
+    :root {
+      --bg: #08131f;
+      --card: #102235;
+      --border: #1e3a57;
+      --text: #eef6ff;
+      --muted: #8fa9c2;
+      --safe: #16a34a;
+      --caution: #eab308;
+      --unsafe: #ea580c;
+      --danger: #dc2626;
+      --accent: #38bdf8;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      margin: 0; min-height: 100vh; background: radial-gradient(circle at top, #0f2942, var(--bg));
+      color: var(--text); display: flex; justify-content: center; align-items: center; padding: 16px;
+    }
+    .phone {
+      width: 100%; max-width: 400px; background: var(--card); border: 1px solid var(--border);
+      border-radius: 24px; padding: 20px; box-shadow: 0 24px 60px rgba(0,0,0,0.55);
+    }
+    .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .badge { font-size: 11px; padding: 4px 10px; border-radius: 999px; background: rgba(56,189,248,0.15); color: var(--accent); font-weight: 600; }
+    h1 { font-size: 18px; margin: 0 0 4px; }
+    .addr { font-size: 12px; color: var(--muted); line-height: 1.4; margin-bottom: 14px; }
+    .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+    select {
+      background: #0a1827; color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 8px 10px; font-size: 13px;
+    }
+    .status-card {
+      border-radius: 16px; padding: 14px; margin-bottom: 14px;
+      background: #0a1827; border-left: 5px solid var(--unsafe);
+    }
+    .status-row { display: flex; justify-content: space-between; align-items: center; }
+    .verdict { font-size: 16px; font-weight: 800; letter-spacing: 0.3px; }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+    .metric { background: rgba(255,255,255,0.04); padding: 8px; border-radius: 10px; text-align: center; }
+    .metric .val { font-size: 16px; font-weight: 700; }
+    .metric .lbl { font-size: 10px; color: var(--muted); text-transform: uppercase; margin-top: 2px; }
+    .ban { font-size: 11px; color: #fcd34d; margin-top: 10px; line-height: 1.35; }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    button {
+      border: none; border-radius: 14px; padding: 13px 12px; font-size: 13px; font-weight: 700;
+      cursor: pointer; transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+    button:active { transform: scale(0.98); }
+    .btn-speak { background: linear-gradient(135deg, #0284c7, #38bdf8); color: #04131f; }
+    .btn-mic { background: linear-gradient(135deg, #16a34a, #4ade80); color: #05200e; }
+    .btn-mic.recording { background: #dc2626; color: #fff; }
+    .btn-sos { width: 100%; background: rgba(220,38,38,0.18); color: #fca5a5; border: 1px solid rgba(220,38,38,0.5); padding: 10px; }
+    .transcript-box {
+      background: #07121e; border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px 12px; font-size: 12.5px; line-height: 1.45; min-height: 68px; margin-bottom: 12px;
+    }
+    .transcript-box .meta { font-size: 10px; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; }
+    audio { width: 100%; height: 34px; margin-bottom: 10px; }
+  </style>
+</head>
+<body>
+  <div class="phone">
+    <div class="top">
+      <span class="badge">LIVE DATA · INCOIS / OPEN-METEO</span>
+      <span class="badge">SARVAM BULBUL v4</span>
+    </div>
+    <h1>Odisha Marine Safety Adapter</h1>
+    <div class="addr" id="userAddr">Loading coastal location...</div>
+
+    <div class="controls">
+      <select id="harbourSelect">
+        <option value="PARADIP">Paradip (Jagatsinghpur)</option>
+        <option value="PURI">Puri (Pentakota)</option>
+        <option value="GOPALPUR">Gopalpur (Kallakkadal)</option>
+        <option value="DHAMRA">Dhamra (Bhadrak)</option>
+        <option value="BALASORE">Balasore (Balramgadi)</option>
+      </select>
+      <select id="langSelect">
+        <option value="od-IN">Odia (od-IN)</option>
+        <option value="en-IN">English (en-IN)</option>
+        <option value="hi-IN">Hindi (hi-IN)</option>
+      </select>
+    </div>
+
+    <div class="status-card" id="statusCard">
+      <div class="status-row">
+        <span class="verdict" id="verdictText">LOADING...</span>
+        <span style="font-size:11px;color:var(--muted)" id="freshText"></span>
+      </div>
+      <div class="metrics">
+        <div class="metric"><div class="val" id="waveVal">--</div><div class="lbl">Wave (m)</div></div>
+        <div class="metric"><div class="val" id="windVal">--</div><div class="lbl">Wind (km/h)</div></div>
+        <div class="metric"><div class="val" id="swellVal">--</div><div class="lbl">Swell (s)</div></div>
+      </div>
+      <div class="ban" id="banText"></div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-speak" id="playBriefingBtn">🔊 Play Bulbul Alert</button>
+      <button class="btn-mic" id="micBtn">🎙 Hold / Tap to Ask</button>
+    </div>
+
+    <div class="transcript-box" id="logBox">
+      <div class="meta" id="logMeta">Ready — Tap "Play Bulbul Alert" or ask aloud in Odia</div>
+      <div id="logText">Waiting for voice query or briefing...</div>
+    </div>
+
+    <audio id="player" controls></audio>
+    <button class="btn-sos" id="sosBtn">🚨 One-Tap Coast Guard SOS (1554 · MRSC Paradip)</button>
+  </div>
+
+  <script>
+    const harbourEl = document.getElementById("harbourSelect");
+    const langEl = document.getElementById("langSelect");
+    const player = document.getElementById("player");
+    const logMeta = document.getElementById("logMeta");
+    const logText = document.getElementById("logText");
+
+    const COLOR_MAP = {
+      SAFE: "#16a34a",
+      CAUTION: "#eab308",
+      UNSAFE_SMALL_VESSELS: "#ea580c",
+      NO_VENTURE: "#dc2626",
+    };
+
+    async function refreshForecast() {
+      const h = harbourEl.value;
+      const res = await fetch(`/v1/forecast/marine?compact=true&harbour=${encodeURIComponent(h)}`);
+      const d = await res.json();
+      document.getElementById("userAddr").textContent = `📍 ${d.user_address}`;
+      document.getElementById("verdictText").textContent = d.safety_status.replaceAll("_", " ");
+      document.getElementById("verdictText").style.color = COLOR_MAP[d.safety_status] || "#fff";
+      document.getElementById("statusCard").style.borderLeftColor = COLOR_MAP[d.safety_status] || "#38bdf8";
+      document.getElementById("waveVal").textContent = `${d.wave_height_m}m`;
+      document.getElementById("windVal").textContent = `${d.wind_speed_kmh}`;
+      document.getElementById("swellVal").textContent = d.swell_period_s ? `${d.swell_period_s}s` : "--";
+      document.getElementById("freshText").textContent = d.data_freshness_ist;
+      document.getElementById("banText").textContent = d.active_ban_notice ? `⚠️ ${d.active_ban_notice}` : "";
+    }
+
+    document.getElementById("playBriefingBtn").addEventListener("click", async () => {
+      const h = harbourEl.value;
+      const lang = langEl.value;
+      logMeta.textContent = `Bulbul v4 Flash (${lang}) — Fetching spoken safety briefing...`;
+      const url = `/v1/sarvam/tts/briefing?harbour=${encodeURIComponent(h)}&lang=${encodeURIComponent(lang)}&codec=mp3`;
+      const res = await fetch(url);
+      if (!res.ok) {
+        logText.textContent = `Error: ${await res.text()}`;
+        return;
+      }
+      const latency = res.headers.get("X-Sarvam-Latency-Ms") || "?";
+      const cacheHit = res.headers.get("X-Audio-Cache-Hit") || "false";
+      const blob = await res.blob();
+      player.src = URL.createObjectURL(blob);
+      player.play();
+      logMeta.textContent = `Bulbul v4 Flash · ${latency} ms · cache_hit=${cacheHit}`;
+      logText.textContent = `Playing deterministic ${lang} sea-safety alert for ${h}.`;
+    });
+
+    // Live mic recording -> Saaras v4 -> Odisha Adapter -> Sarvam 105B -> Bulbul v4 Flash
+    let mediaRecorder = null;
+    let chunks = [];
+    const micBtn = document.getElementById("micBtn");
+
+    micBtn.addEventListener("click", async () => {
+      if (mediaRecorder && mediaRecorder.state === "recording") {
+        mediaRecorder.stop();
+        micBtn.classList.remove("recording");
+        micBtn.textContent = "🎙 Hold / Tap to Ask";
+        return;
+      }
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      chunks = [];
+      mediaRecorder = new MediaRecorder(stream);
+      mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+      mediaRecorder.onstop = async () => {
+        stream.getTracks().forEach((t) => t.stop());
+        const blob = new Blob(chunks, { type: "audio/webm" });
+        const form = new FormData();
+        form.append("audio", blob, "query.webm");
+        form.append("harbour", harbourEl.value);
+        form.append("lang", langEl.value);
+
+        logMeta.textContent = "Running Saaras v4 → Adapter → Sarvam 105B → Bulbul v4...";
+        const res = await fetch("/v1/sarvam/voice/ask", { method: "POST", body: form });
+        if (!res.ok) {
+          logText.textContent = `Pipeline error: ${await res.text()}`;
+          return;
+        }
+        const data = await res.json();
+        logMeta.textContent = `Intent: ${data.intent} · STT ${data.latencies_ms.saaras_stt_ms}ms · LLM ${data.latencies_ms.sarvam_llm_ms}ms · TTS ${data.latencies_ms.bulbul_tts_ms}ms`;
+        logText.textContent = `You: "${data.transcript}" → Bot: ${data.reply_text}`;
+        player.src = `data:${data.audio_content_type};base64,${data.audio_base64}`;
+        player.play();
+      };
+      mediaRecorder.start();
+      micBtn.classList.add("recording");
+      micBtn.textContent = "⏹ Stop & Send";
+      logMeta.textContent = "Listening (speak in Odia, Hindi, or English)...";
+    });
+
+    document.getElementById("sosBtn").addEventListener("click", async () => {
+      const res = await fetch("/v1/sos/distress", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ emergency_type: "ENGINE_FAILURE", harbour: harbourEl.value }),
+      });
+      const d = await res.json();
+      logMeta.textContent = `SOS LOGGED · ${d.ticket_id} · ${d.assigned_mrcc}`;
+      logText.textContent = d.spoken_confirmation_hint;
+    });
+
+    harbourEl.addEventListener("change", refreshForecast);
+    refreshForecast();
+  </script>
+</body>
+</html>

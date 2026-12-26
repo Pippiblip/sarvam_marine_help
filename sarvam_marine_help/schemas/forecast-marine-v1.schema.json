@@ -1,0 +1,821 @@
+{
+  "$defs": {
+    "CoastalSector": {
+      "enum": [
+        "GUJARAT",
+        "MAHARASHTRA",
+        "GOA",
+        "KARNATAKA",
+        "KERALA",
+        "SOUTH_TAMIL_NADU",
+        "NORTH_TAMIL_NADU",
+        "SOUTH_ANDHRA_PRADESH",
+        "NORTH_ANDHRA_PRADESH",
+        "ODISHA",
+        "WEST_BENGAL",
+        "ANDAMAN_NICOBAR",
+        "LAKSHADWEEP",
+        "OPEN_OCEAN"
+      ],
+      "title": "CoastalSector",
+      "type": "string"
+    },
+    "CurrentReading": {
+      "additionalProperties": false,
+      "properties": {
+        "speed_ms": {
+          "anyOf": [
+            {
+              "maximum": 5,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Speed Ms"
+        },
+        "direction_to_deg": {
+          "anyOf": [
+            {
+              "maximum": 359,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Direction To Deg"
+        }
+      },
+      "title": "CurrentReading",
+      "type": "object"
+    },
+    "DailyTraderOutlook": {
+      "additionalProperties": false,
+      "properties": {
+        "date_ist": {
+          "format": "date",
+          "title": "Date Ist",
+          "type": "string"
+        },
+        "fleet_departure_outlook": {
+          "$ref": "#/$defs/FleetOutlook"
+        },
+        "max_significant_wave_m": {
+          "minimum": 0,
+          "title": "Max Significant Wave M",
+          "type": "number"
+        },
+        "max_wind_speed_ms": {
+          "minimum": 0,
+          "title": "Max Wind Speed Ms",
+          "type": "number"
+        },
+        "dominant_hazard": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Dominant Hazard"
+        }
+      },
+      "required": [
+        "date_ist",
+        "fleet_departure_outlook",
+        "max_significant_wave_m",
+        "max_wind_speed_ms"
+      ],
+      "title": "DailyTraderOutlook",
+      "type": "object"
+    },
+    "FallbackFlags": {
+      "additionalProperties": false,
+      "properties": {
+        "cloud_cover_fallback_active": {
+          "default": false,
+          "title": "Cloud Cover Fallback Active",
+          "type": "boolean"
+        },
+        "open_meteo_backup_active": {
+          "default": false,
+          "title": "Open Meteo Backup Active",
+          "type": "boolean"
+        },
+        "coastal_precision_degraded": {
+          "default": false,
+          "title": "Coastal Precision Degraded",
+          "type": "boolean"
+        },
+        "stale_upstream_cycle": {
+          "default": false,
+          "title": "Stale Upstream Cycle",
+          "type": "boolean"
+        }
+      },
+      "title": "FallbackFlags",
+      "type": "object"
+    },
+    "FleetOutlook": {
+      "enum": [
+        "NORMAL",
+        "RESTRICTED_SMALL_BOATS",
+        "SUSPENDED"
+      ],
+      "title": "FleetOutlook",
+      "type": "string"
+    },
+    "ForecastInterval": {
+      "additionalProperties": false,
+      "properties": {
+        "timestamp_utc": {
+          "format": "date-time",
+          "title": "Timestamp Utc",
+          "type": "string"
+        },
+        "wind": {
+          "$ref": "#/$defs/WindReading"
+        },
+        "waves": {
+          "$ref": "#/$defs/WaveReading"
+        },
+        "currents": {
+          "$ref": "#/$defs/CurrentReading"
+        },
+        "ocean_physics": {
+          "$ref": "#/$defs/OceanPhysicsReading"
+        },
+        "interval_safety": {
+          "$ref": "#/$defs/IntervalSafety"
+        },
+        "provenance": {
+          "$ref": "#/$defs/IntervalProvenance"
+        }
+      },
+      "required": [
+        "timestamp_utc",
+        "wind",
+        "waves",
+        "currents",
+        "ocean_physics",
+        "interval_safety",
+        "provenance"
+      ],
+      "title": "ForecastInterval",
+      "type": "object"
+    },
+    "ForecastLocation": {
+      "additionalProperties": false,
+      "properties": {
+        "requested_lat": {
+          "anyOf": [
+            {
+              "maximum": 30,
+              "minimum": -10,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Requested Lat"
+        },
+        "requested_lon": {
+          "anyOf": [
+            {
+              "maximum": 105,
+              "minimum": 50,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Requested Lon"
+        },
+        "grid_lat": {
+          "maximum": 30,
+          "minimum": -10,
+          "title": "Grid Lat",
+          "type": "number"
+        },
+        "grid_lon": {
+          "maximum": 105,
+          "minimum": 50,
+          "title": "Grid Lon",
+          "type": "number"
+        },
+        "sector_id": {
+          "$ref": "#/$defs/CoastalSector"
+        },
+        "zone_type": {
+          "$ref": "#/$defs/ZoneType"
+        },
+        "distance_to_coast_km": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Distance To Coast Km"
+        },
+        "spatial_resolution_km": {
+          "exclusiveMinimum": 0,
+          "title": "Spatial Resolution Km",
+          "type": "number"
+        }
+      },
+      "required": [
+        "grid_lat",
+        "grid_lon",
+        "sector_id",
+        "zone_type",
+        "spatial_resolution_km"
+      ],
+      "title": "ForecastLocation",
+      "type": "object"
+    },
+    "ForecastMeta": {
+      "additionalProperties": false,
+      "properties": {
+        "snapshot_id": {
+          "title": "Snapshot Id",
+          "type": "string"
+        },
+        "change_hash": {
+          "pattern": "^[a-f0-9]{16,64}$",
+          "title": "Change Hash",
+          "type": "string"
+        },
+        "issued_at_utc": {
+          "format": "date-time",
+          "title": "Issued At Utc",
+          "type": "string"
+        },
+        "valid_until_utc": {
+          "format": "date-time",
+          "title": "Valid Until Utc",
+          "type": "string"
+        },
+        "granularity_hours": {
+          "enum": [
+            3,
+            6
+          ],
+          "title": "Granularity Hours",
+          "type": "integer"
+        },
+        "horizon_days": {
+          "maximum": 10,
+          "minimum": 1,
+          "title": "Horizon Days",
+          "type": "integer"
+        },
+        "sources_used": {
+          "items": {
+            "$ref": "#/$defs/SourceRecord"
+          },
+          "minItems": 1,
+          "title": "Sources Used",
+          "type": "array"
+        },
+        "fallback_flags": {
+          "$ref": "#/$defs/FallbackFlags"
+        }
+      },
+      "required": [
+        "snapshot_id",
+        "change_hash",
+        "issued_at_utc",
+        "valid_until_utc",
+        "granularity_hours",
+        "horizon_days",
+        "sources_used",
+        "fallback_flags"
+      ],
+      "title": "ForecastMeta",
+      "type": "object"
+    },
+    "IntervalFlag": {
+      "enum": [
+        "HIGH_WAVE",
+        "SWELL_SURGE_RISK",
+        "SQUALLY_WIND",
+        "STRONG_CURRENT"
+      ],
+      "title": "IntervalFlag",
+      "type": "string"
+    },
+    "IntervalProvenance": {
+      "additionalProperties": false,
+      "properties": {
+        "wave_source": {
+          "$ref": "#/$defs/Provider"
+        },
+        "physics_source": {
+          "$ref": "#/$defs/Provider"
+        },
+        "is_interpolated": {
+          "default": false,
+          "title": "Is Interpolated",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "wave_source",
+        "physics_source"
+      ],
+      "title": "IntervalProvenance",
+      "type": "object"
+    },
+    "IntervalSafety": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/SafetyStatus"
+        },
+        "flags": {
+          "items": {
+            "$ref": "#/$defs/IntervalFlag"
+          },
+          "title": "Flags",
+          "type": "array"
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "title": "IntervalSafety",
+      "type": "object"
+    },
+    "OceanPhysicsReading": {
+      "additionalProperties": false,
+      "properties": {
+        "sst_c": {
+          "anyOf": [
+            {
+              "maximum": 40,
+              "minimum": -2,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sst C"
+        },
+        "mixed_layer_depth_m": {
+          "anyOf": [
+            {
+              "maximum": 500,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mixed Layer Depth M"
+        },
+        "d20_isotherm_m": {
+          "anyOf": [
+            {
+              "maximum": 500,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "D20 Isotherm M"
+        },
+        "sea_level_height_m": {
+          "anyOf": [
+            {
+              "maximum": 15,
+              "minimum": -10,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sea Level Height M"
+        }
+      },
+      "title": "OceanPhysicsReading",
+      "type": "object"
+    },
+    "Provider": {
+      "enum": [
+        "INCOIS_WW3",
+        "INCOIS_ROMS",
+        "INCOIS_ADCIRC_SWAN",
+        "ISRO_MOSDAC",
+        "OPEN_METEO_MARINE",
+        "CMEMS_L4",
+        "NOAA_COASTWATCH_SST"
+      ],
+      "title": "Provider",
+      "type": "string"
+    },
+    "RiskWindow": {
+      "additionalProperties": false,
+      "properties": {
+        "start": {
+          "format": "date-time",
+          "title": "Start",
+          "type": "string"
+        },
+        "end": {
+          "format": "date-time",
+          "title": "End",
+          "type": "string"
+        }
+      },
+      "required": [
+        "start",
+        "end"
+      ],
+      "title": "RiskWindow",
+      "type": "object"
+    },
+    "RuleId": {
+      "enum": [
+        "HIGH_WAVE_WATCH",
+        "HIGH_WAVE_ALERT",
+        "HIGH_WAVE_WARNING",
+        "SWELL_SURGE_KALLAKKADAL",
+        "SQUALLY_WIND_WARNING",
+        "STRONG_SURFACE_CURRENT"
+      ],
+      "title": "RuleId",
+      "type": "string"
+    },
+    "SafetyStatus": {
+      "enum": [
+        "SAFE",
+        "CAUTION",
+        "UNSAFE_SMALL_VESSELS",
+        "NO_VENTURE"
+      ],
+      "title": "SafetyStatus",
+      "type": "string"
+    },
+    "SafetySummary": {
+      "additionalProperties": false,
+      "properties": {
+        "overall_status": {
+          "$ref": "#/$defs/SafetyStatus"
+        },
+        "severity_color": {
+          "$ref": "#/$defs/SeverityColor"
+        },
+        "highest_risk_window_utc": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RiskWindow"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "triggered_rules": {
+          "items": {
+            "$ref": "#/$defs/TriggeredRule"
+          },
+          "title": "Triggered Rules",
+          "type": "array"
+        }
+      },
+      "required": [
+        "overall_status",
+        "severity_color"
+      ],
+      "title": "SafetySummary",
+      "type": "object"
+    },
+    "SeverityColor": {
+      "enum": [
+        "GREEN",
+        "YELLOW",
+        "ORANGE",
+        "RED"
+      ],
+      "title": "SeverityColor",
+      "type": "string"
+    },
+    "SourceRecord": {
+      "additionalProperties": false,
+      "properties": {
+        "provider": {
+          "$ref": "#/$defs/Provider"
+        },
+        "model_cycle_utc": {
+          "format": "date-time",
+          "title": "Model Cycle Utc",
+          "type": "string"
+        },
+        "ingested_at_utc": {
+          "format": "date-time",
+          "title": "Ingested At Utc",
+          "type": "string"
+        }
+      },
+      "required": [
+        "provider",
+        "model_cycle_utc",
+        "ingested_at_utc"
+      ],
+      "title": "SourceRecord",
+      "type": "object"
+    },
+    "SwellComponent": {
+      "additionalProperties": false,
+      "properties": {
+        "height_m": {
+          "anyOf": [
+            {
+              "maximum": 20,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Height M"
+        },
+        "period_s": {
+          "anyOf": [
+            {
+              "maximum": 35,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Period S"
+        },
+        "direction_from_deg": {
+          "anyOf": [
+            {
+              "maximum": 359,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Direction From Deg"
+        }
+      },
+      "title": "SwellComponent",
+      "type": "object"
+    },
+    "TriggeredRule": {
+      "additionalProperties": false,
+      "properties": {
+        "rule_id": {
+          "$ref": "#/$defs/RuleId"
+        },
+        "parameter": {
+          "title": "Parameter",
+          "type": "string"
+        },
+        "observed_max": {
+          "title": "Observed Max",
+          "type": "number"
+        },
+        "threshold": {
+          "title": "Threshold",
+          "type": "number"
+        },
+        "unit": {
+          "title": "Unit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "rule_id",
+        "parameter",
+        "observed_max",
+        "threshold",
+        "unit"
+      ],
+      "title": "TriggeredRule",
+      "type": "object"
+    },
+    "WaveReading": {
+      "additionalProperties": false,
+      "properties": {
+        "significant_height_m": {
+          "maximum": 25,
+          "minimum": 0,
+          "title": "Significant Height M",
+          "type": "number"
+        },
+        "mean_period_s": {
+          "anyOf": [
+            {
+              "maximum": 35,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mean Period S"
+        },
+        "wind_wave_height_m": {
+          "anyOf": [
+            {
+              "maximum": 25,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Wind Wave Height M"
+        },
+        "wind_wave_period_s": {
+          "anyOf": [
+            {
+              "maximum": 25,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Wind Wave Period S"
+        },
+        "wind_wave_direction_from_deg": {
+          "anyOf": [
+            {
+              "maximum": 359,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Wind Wave Direction From Deg"
+        },
+        "primary_swell": {
+          "$ref": "#/$defs/SwellComponent"
+        },
+        "secondary_swell": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SwellComponent"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "significant_height_m",
+        "primary_swell"
+      ],
+      "title": "WaveReading",
+      "type": "object"
+    },
+    "WindReading": {
+      "additionalProperties": false,
+      "properties": {
+        "speed_ms": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Speed Ms",
+          "type": "number"
+        },
+        "gust_ms": {
+          "anyOf": [
+            {
+              "maximum": 120,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Gust Ms"
+        },
+        "direction_from_deg": {
+          "maximum": 359,
+          "minimum": 0,
+          "title": "Direction From Deg",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "speed_ms",
+        "direction_from_deg"
+      ],
+      "title": "WindReading",
+      "type": "object"
+    },
+    "ZoneType": {
+      "enum": [
+        "NEARSHORE",
+        "COASTAL",
+        "OFFSHORE"
+      ],
+      "title": "ZoneType",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0",
+      "default": "1.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "meta": {
+      "$ref": "#/$defs/ForecastMeta"
+    },
+    "location": {
+      "$ref": "#/$defs/ForecastLocation"
+    },
+    "safety_summary": {
+      "$ref": "#/$defs/SafetySummary"
+    },
+    "daily_trader_outlook": {
+      "anyOf": [
+        {
+          "items": {
+            "$ref": "#/$defs/DailyTraderOutlook"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Daily Trader Outlook"
+    },
+    "intervals": {
+      "items": {
+        "$ref": "#/$defs/ForecastInterval"
+      },
+      "minItems": 1,
+      "title": "Intervals",
+      "type": "array"
+    }
+  },
+  "required": [
+    "meta",
+    "location",
+    "safety_summary",
+    "intervals"
+  ],
+  "title": "MarineForecastResponseV1",
+  "type": "object"
+}
